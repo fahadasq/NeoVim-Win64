@@ -143,13 +143,19 @@ end
 
 vim.diagnostic.handlers.error_line = {
     show = function(namespace, bufnr, diagnostics, _)
+        -- Servers publish diagnostics for files that aren't open; those get
+        -- unloaded buffers whose line count is 0, so there's nothing to paint
+        -- (the built-in handlers skip them too).
+        if not vim.api.nvim_buf_is_loaded(bufnr) then
+            return
+        end
         local ns         = error_line_ns(namespace)
-        local line_count = vim.api.nvim_buf_line_count(bufnr)
+        local last_line  = vim.api.nvim_buf_line_count(bufnr) - 1
         vim.api.nvim_buf_clear_namespace(bufnr, ns, 0, -1)
         for _, d in ipairs(diagnostics) do
             if d.severity == vim.diagnostic.severity.ERROR then
                 vim.api.nvim_buf_set_extmark(bufnr, ns,
-                    math.min(d.lnum, line_count - 1), 0, {
+                    math.max(0, math.min(d.lnum, last_line)), 0, {
                         line_hl_group = 'DiagnosticErrorLine',
                         priority      = vim.hl.priorities.diagnostics,
                     })
