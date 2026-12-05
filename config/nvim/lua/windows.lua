@@ -281,15 +281,20 @@ end, { noremap = true, silent = true, desc = 'Claude: pick model' })
 local function goto_definition_on_list(options)
   local item = options.items[1]
   if not item then return end
+  vim.cmd("normal! m'")   -- so Ctrl+O comes back, like the built-in jump
   vim.cmd('edit ' .. vim.fn.fnameescape(item.filename))
   vim.api.nvim_win_set_cursor(0, { item.lnum, item.col - 1 })
 end
 
+-- Floating windows (signature help, hover, diagnostic popups) are skipped:
+-- landing in one opened the definition inside the popup, and since Neovim
+-- remembers window options per buffer, the file then kept the popup's
+-- 'nonumber' in the real editor too.
 local function other_editor_win()
   local cur     = vim.api.nvim_get_current_win()
   local editors = {}
   for _, w in ipairs(vim.api.nvim_list_wins()) do
-    if w ~= terminal.term_win and not claude.is_win(w) then table.insert(editors, w) end
+    if is_editor_win(w) then table.insert(editors, w) end
   end
   if #editors < 2 then return nil end
   for i, w in ipairs(editors) do

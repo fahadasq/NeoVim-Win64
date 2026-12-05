@@ -9,6 +9,19 @@ vim.opt.clipboard    = "unnamedplus"
 vim.wo.number         = true
 vim.wo.relativenumber = true
 
+-- Neovim remembers window options per buffer, so a file once shown in a
+-- floating window (minimal style, no numbers) would bring 'nonumber' with it
+-- into the next real window that opens it.  Turn numbers back on whenever a
+-- file buffer lands in a non-floating window.
+vim.api.nvim_create_autocmd('BufWinEnter', {
+  callback = function()
+    if vim.bo.buftype == '' and vim.api.nvim_win_get_config(0).relative == '' then
+      vim.wo.number         = true
+      vim.wo.relativenumber = true
+    end
+  end,
+})
+
 -- ─── Neovide Fonts────────────────────────────────────────────────────────────
 
 local font_name = "JetBrains Mono"
