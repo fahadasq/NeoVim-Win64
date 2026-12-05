@@ -532,5 +532,5 @@ These are auto-installed via Mason on first launch:
 | `pyright` | Python |
 | `clangd` | C / C++ |
 | `gopls` | Go |
-| `ols` | Odin (collections `core`, `vendor`, `base` from `C:\Odin`; formats with tabs) |
+| `ols` | Odin (local build in `ols/`; collections from the Odin install; restarts itself after a crash; formats with tabs) |
 | `lua_ls` | Lua |

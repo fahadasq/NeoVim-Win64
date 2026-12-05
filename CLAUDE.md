@@ -12,7 +12,7 @@ nvim-win64/                   ← repo root
 ├── nvim.bat                  ← launcher: sets XDG vars, starts Neovide+Nvim
 ├── neovide.exe               ← Neovide GUI binary
 ├── nvim/bin/                 ← Neovim binary + support DLLs (nvim.exe, win32yank, etc.)
-├── ols/                      ← patched OLS build (ols.exe + builtin/) used instead of Mason's; see build-tags-fix.patch
+├── ols/                      ← local OLS build (ols.exe + builtin/ + patches) used instead of Mason's; see "LSP servers"
 ├── config/nvim/              ← XDG_CONFIG_HOME/nvim  (the Neovim config)
 │   ├── init.lua              ← entry point: bootstraps lazy.nvim, loads modules
 │   ├── lazy-lock.json        ← plugin lock file (lazy.nvim)
@@ -72,12 +72,42 @@ tree portable — move the folder and everything still works.
 `ts_ls`, `eslint`, `cssls`, `html`, `pyright`, `clangd`, `gopls`, `lua_ls`, `ols`
 
 `ols` is still installed by Mason, but `lsp.lua` points its `cmd` at the
-patched `ols/ols.exe`.  Upstream OLS (nightly-2026-09-20) ORs separate
-`#+build` lines instead of ANDing them, so `_other.odin` files such as
-`core:time`'s `time_other.odin` get indexed on Windows and goto-definition
-jumps there instead of the `_windows.odin` version.  To rebuild on a newer OLS:
-apply `ols/build-tags-fix.patch` to the OLS source and run `build.bat` (or
-drop the `cmd` override once upstream has the fix).
+local `ols/ols.exe` (currently OLS master d2d09b5e, 2026-11-29).  It is built
+**with the installed Odin** (`C:\Odin`), because OLS parses with the
+compiler's own `core:odin/ast` / `core:odin/parser`: an OLS older than the
+compiler meets syntax it doesn't know (Mason's 2026-09 nightly panicked on
+`Asm_Template` nodes in `base:runtime`).  Two patches on top:
+
+- `ols/build-tags-fix.patch` — upstream ORs separate `#+build` lines instead
+  of ANDing them, so `_other.odin` files such as `core:time`'s
+  `time_other.odin` get indexed on Windows and goto-definition jumps there
+  instead of the `_windows.odin` version.
+- `ols/older-odin-compat.patch` — reverts OLS commits 00936404 (pointer
+  `Type_Info` variants) and ba761cd3 (`unquote_string` returning an error),
+  which need an Odin newer than mid-Nov 2026.  Drop it once `C:\Odin` is
+  updated past that.
+
+To rebuild: clone DanielGavin/ols, `git apply` the patch(es), then
+`odin build src/ -collection:src=src -out:ols.exe -o:speed -no-bounds-check
+-extra-linker-flags:"/STACK:4000000,2000000" -define:VERSION=<tag>`, run the
+tests (`odin test tests -collection:src=src
+-extra-linker-flags:"/STACK:4000000,2000000"`), and copy `ols.exe` and
+`builtin/` here.  Rebuild whenever Odin itself is updated.
+
+`lsp.lua` also gives ols its own `root_dir` and `on_exit`:
+
+- **One server per project**: the nearest `ols.json` / `.git`, else the
+  topmost folder of an unbroken chain of folders holding `.odin` files
+  (lspconfig's `*.odin` fallback gave each package directory of a project
+  without `.git` its own server).
+  Files in Odin's library (`base`/`core`/`vendor`/`shared`) join the server
+  of the buffer you came from instead of starting a new one.
+- **Crash restart**: an exit with a non-zero code and no signal (a panic)
+  restarts a server on the same root for the same buffers.  It gives up after
+  3 crashes a minute.  Stops from Neovim (`:LspRestart`, quitting) carry a
+  signal and are left alone.
+- Collections come from `$ODIN_ROOT`, else the folder of `odin` on `PATH`,
+  else `C:/Odin`.
 
 ## Key architecture decisions
 
