@@ -12,12 +12,13 @@ nvim-win64/                   ← repo root
 ├── nvim.bat                  ← launcher: sets XDG vars, starts Neovide+Nvim
 ├── neovide.exe               ← Neovide GUI binary
 ├── nvim/bin/                 ← Neovim binary + support DLLs (nvim.exe, win32yank, etc.)
-├── ols/                      ← local OLS build (ols.exe + builtin/ + patches) used instead of Mason's; see "LSP servers"
+├── ols/                      ← local OLS build (ols.exe + builtin/ + patches + odinfmt.json template) used instead of Mason's; see "LSP servers"
 ├── config/nvim/              ← XDG_CONFIG_HOME/nvim  (the Neovim config)
 │   ├── init.lua              ← entry point: bootstraps lazy.nvim, loads modules
 │   ├── lazy-lock.json        ← plugin lock file (lazy.nvim)
 │   ├── create.file           ← empty placeholder (touched by file-creation flows)
 │   ├── fonts/                ← bundled JetBrains Mono font
+│   ├── after/queries/odin/indents.scm  ← Odin indent fixes (inline types, own-line braces)
 │   └── lua/
 │       ├── plugins.lua       ← lazy.nvim plugin specs
 │       ├── options.lua       ← editor options (indent, wrap, clipboard, Neovide)
@@ -56,7 +57,7 @@ tree portable — move the folder and everything still works.
 |--------|---------|
 | `rafamadriz/gruvbox` | Gruvbox colorscheme (installed, not active) |
 | `alljokecake/naysayer-theme.nvim` | Active colorscheme.  Its `before_highlight` hook bakes each group's `blend` into `bg` and drops the attribute, because Neovide renders `blend` as see-through pixels (diff lines, MatchParen) |
-| `lukas-reineke/indent-blankline.nvim` | Indent guide lines |
+| `lukas-reineke/indent-blankline.nvim` | Indent guide lines and the current-scope ("brace") line; Odin scope node types extended |
 | `RRethy/vim-illuminate` | Highlight references of word under cursor; Shift+J/K jump (no wrap) |
 | `nvim-telescope/telescope.nvim` | Fuzzy finder (files, buffers, grep) |
 | `nvim-telescope/telescope-file-browser.nvim` | Directory browser in Telescope |
@@ -108,6 +109,18 @@ tests (`odin test tests -collection:src=src
   signal and are left alone.
 - Collections come from `$ODIN_ROOT`, else the folder of `odin` on `PATH`,
   else `C:/Odin`.
+
+Odin formatting (`<leader>f`, whole buffer only: OLS has no range
+formatting) takes its style only from the nearest `odinfmt.json` at or above
+the file's folder, never from `init_options` or `ols.json`.
+`ols/odinfmt.json` is a template (tabs, Allman braces) to copy into a project
+root.  Ctrl+Y is not OLS: it is Vim's `=` re-indent, driven by
+nvim-treesitter's Odin indent query plus
+`config/nvim/after/queries/odin/indents.scm`, which indents inline type
+bodies and keeps own-line `{` of type declarations, inline types and struct
+literals at the declaration's level.  indent-blankline's built-in Odin scopes
+cover only blocks, so `plugins.lua` adds type bodies, struct literals and
+switches.
 
 ## Key architecture decisions
 

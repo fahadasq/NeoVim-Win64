@@ -158,9 +158,10 @@ local servers = {
         cmd      = { portable_root .. '/ols/ols.exe' },
         root_dir = ols_root_dir,
         on_exit  = ols_on_exit,
+        -- Formatting style is not set here: OLS reads it only from the
+        -- nearest odinfmt.json above the file (template: ols/odinfmt.json).
         init_options = {
-            collections    = odin_collections,
-            formatter_type = "indent_tabs",
+            collections = odin_collections,
         },
     },
     lua_ls        = {

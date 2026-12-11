@@ -46,7 +46,23 @@ return {
         main = "ibl",
         ---@module "ibl"
         ---@type ibl.config
-        opts = {},
+        opts = {
+            -- ibl's built-in Odin scopes cover only code blocks; add type
+            -- bodies (named and inline), struct literals and switches so
+            -- their braces get a scope line too.
+            scope = {
+                include = {
+                    node_type = {
+                        odin = {
+                            'struct_declaration', 'enum_declaration',
+                            'union_declaration', 'bit_field_declaration',
+                            'struct_type', 'enum_type', 'union_type', 'bit_field_type',
+                            'struct', 'switch_statement',
+                        },
+                    },
+                },
+            },
+        },
     },
 
     -- ─── Reference highlighting ────────────────────────────────────────────────
