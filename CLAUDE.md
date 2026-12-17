@@ -62,7 +62,7 @@ tree portable — move the folder and everything still works.
 | `nvim-telescope/telescope.nvim` | Fuzzy finder (files, buffers, grep) |
 | `nvim-telescope/telescope-file-browser.nvim` | Directory browser in Telescope |
 | `numToStr/Comment.nvim` | Comment toggling |
-| `nvim-treesitter/nvim-treesitter` | Syntax highlighting + indent (lua, js, c, html, css, scss, ts, svelte) |
+| `nvim-treesitter/nvim-treesitter` | Syntax highlighting + indent (lua, js, c, html, css, scss, ts, svelte, odin, hlsl).  Neovim doesn't detect HLSL, so `options.lua` maps `.hlsl`/`.hlsli`/`.fx`/`.fxh` to `hlsl`, and `plugins.lua` gives Comment.nvim its `//` comments |
 | `williamboman/mason.nvim` + `mason-lspconfig.nvim` | LSP server installer |
 | `neovim/nvim-lspconfig` | LSP client configs |
 | `hrsh7th/nvim-cmp` + `cmp-nvim-lsp` | Completion engine (manual trigger) |

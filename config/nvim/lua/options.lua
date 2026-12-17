@@ -72,6 +72,15 @@ vim.api.nvim_create_autocmd('WinLeave', {
 
 vim.opt.shada = "!,'1000,<50,s10,h"
 
+-- ─── Extra filetypes ─────────────────────────────────────────────────────────
+--
+-- Neovim doesn't detect HLSL; the name must match nvim-treesitter's 'hlsl'
+-- parser.  .fx / .fxh are D3D effect files (HLSL plus technique blocks).
+
+vim.filetype.add({
+  extension = { hlsl = 'hlsl', hlsli = 'hlsl', fx = 'hlsl', fxh = 'hlsl' },
+})
+
 -- ─── Enforce indent + no comment continuation after ALL filetype plugins ─────
 --
 -- Many bundled filetype plugins (css, scss, lua, etc.) set their own

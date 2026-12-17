@@ -128,6 +128,9 @@ return {
         lazy   = false,
         config = function()
             require('Comment').setup({ mappings = { basic = false, extra = false } })
+            -- Comment.nvim has no HLSL entry and Neovim ships no HLSL ftplugin
+            -- (so 'commentstring' is empty): use C++-style comments.
+            require('Comment.ft').set('hlsl', { '//%s', '/*%s*/' })
         end,
     },
 
@@ -141,7 +144,7 @@ return {
             require('nvim-treesitter.configs').setup({
                 ensure_installed = {
                     'lua', 'javascript', 'c', 'html', 'css', 'scss', 'typescript', 'svelte',
-                    'odin',
+                    'odin', 'hlsl',
                 },
                 highlight = { enable = true, additional_vim_regex_highlighting = false },
                 indent    = { enable = true },
