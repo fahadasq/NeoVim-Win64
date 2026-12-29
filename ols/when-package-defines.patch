@@ -1,0 +1,111 @@
+diff --git a/src/server/when.odin b/src/server/when.odin
+index 61551c27..429a6a0a 100644
+--- a/src/server/when.odin
++++ b/src/server/when.odin
+@@ -4,6 +4,7 @@ package server
+ import "core:fmt"
+ import "core:odin/ast"
+ import "core:strconv"
++import "core:strings"
+ 
+ import "src:common"
+ 
+@@ -41,11 +42,20 @@ make_when_expr_map :: proc(defines := common.config.profile.defines) -> map[stri
+ 			}
+ 		}
+ 		when_expr_map[key] = resolved
++		when_expr_map[package_define_key(key)] = resolved
+ 	}
+ 
+ 	return when_expr_map
+ }
+ 
++// Key a profile define is also stored under, for conditions that name it through a package
++// (`when config.HAS_EDITOR`). The plain key won't do: the map also holds the current package's
++// own constants, which `pkg.NAME` must not match.
++@(private = "file")
++package_define_key :: proc(name: string) -> string {
++	return strings.concatenate({".", name}, context.temp_allocator)
++}
++
+ /*
+ Limited static fold of a package-level constant into the when map.
+ Only immutable consts whose RHS resolves to bool/int/string under the
+@@ -193,6 +203,17 @@ resolve_when_expr :: proc(
+ 			return resolve_when_ident(when_expr_map, odin_expr.tok.text)
+ 		case ^ast.Implicit_Selector_Expr:
+ 			return odin_expr.field.name, true
++		case ^ast.Selector_Expr:
++			// `pkg.NAME`: the other package may not be indexed yet, so only a profile define can
++			// tell the value.
++			if odin_expr.expr == nil || odin_expr.field == nil {
++				return {}, false
++			}
++			if _, is_ident := odin_expr.expr.derived.(^ast.Ident); !is_ident {
++				return {}, false
++			}
++			value, found := when_expr_map[package_define_key(odin_expr.field.name)]
++			return value, found
+ 		case ^ast.Unary_Expr:
+ 			if odin_expr.op.kind == .Not {
+ 				expr := resolve_when_expr(when_expr_map, odin_expr.expr) or_return
+diff --git a/tests/when_const_fold_test.odin b/tests/when_const_fold_test.odin
+index 4864826c..1f03c0e6 100644
+--- a/tests/when_const_fold_test.odin
++++ b/tests/when_const_fold_test.odin
+@@ -1,5 +1,8 @@
+ package tests
+ 
++import "core:odin/ast"
++import "core:odin/parser"
++import "core:strings"
+ import "core:testing"
+ 
+ import "src:server"
+@@ -175,3 +178,46 @@ when_define_string_value :: proc(t: ^testing.T) {
+ 	testing.expect_value(t, when_expr_map["STRING_CONST"], server.When_Expr("foo"))
+ 	testing.expect_value(t, when_expr_map["ON"], server.When_Expr(true))
+ }
++
++// `when pkg.NAME` takes its value from the profile define NAME, never from a constant of this package
++@(test)
++when_define_through_package :: proc(t: ^testing.T) {
++	defines := make(map[string]string)
++	defines["ON"] = "true"
++	defines["OFF"] = "false"
++	defines["MODE"] = "fast"
++	defer delete(defines)
++
++	when_expr_map := server.make_when_expr_map(defines)
++	when_expr_map["LOCAL"] = true
++
++	Case :: struct {
++		condition: string,
++		expected:  bool,
++	}
++	cases := []Case {
++		{"config.ON", true},
++		{"!config.ON", false},
++		{"config.OFF", false},
++		{"!config.OFF", true},
++		{"(config.ON && !config.OFF)", true},
++		{"config.MODE == \"fast\"", true},
++		{"config.MODE == \"slow\"", false},
++		{"LOCAL", true},
++		{"config.LOCAL", false},
++		{"config.UNKNOWN", false},
++	}
++	for c in cases {
++		file := ast.File {
++			src      = strings.concatenate({"package test\nwhen ", c.condition, " {}\n"}, context.temp_allocator),
++			fullpath = "test.odin",
++		}
++		p := parser.default_parser()
++		{
++			context.allocator = context.temp_allocator
++			testing.expect(t, parser.parse_file(&p, &file), c.condition)
++		}
++		when_stmt := file.decls[0].derived.(^ast.When_Stmt)
++		testing.expect_value(t, server.resolve_when_condition(when_stmt.cond, when_expr_map), c.expected)
++	}
++}

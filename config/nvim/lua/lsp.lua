@@ -154,7 +154,8 @@ local servers = {
         -- plus ols/build-tags-fix.patch: upstream ORs separate `#+build`
         -- lines instead of ANDing them, so files like core:time's
         -- time_other.odin get indexed on Windows and shadow the
-        -- _windows.odin definitions.
+        -- _windows.odin definitions, and ols/when-package-defines.patch:
+        -- `when pkg.NAME` is evaluated from the defines in ols.json.
         cmd      = { portable_root .. '/ols/ols.exe' },
         root_dir = ols_root_dir,
         on_exit  = ols_on_exit,

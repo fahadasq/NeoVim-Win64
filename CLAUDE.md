@@ -85,10 +85,15 @@ compiler meets syntax it doesn't know (Mason's 2026-09 nightly panicked on
   of ANDing them, so `_other.odin` files such as `core:time`'s
   `time_other.odin` get indexed on Windows and goto-definition jumps there
   instead of the `_windows.odin` version.
-- `ols/older-odin-compat.patch` — reverts OLS commits 00936404 (pointer
-  `Type_Info` variants) and ba761cd3 (`unquote_string` returning an error),
-  which need an Odin newer than mid-Nov 2026.  Drop it once `C:\Odin` is
-  updated past that.
+- `ols/when-package-defines.patch` — upstream can't evaluate a condition that
+  names a constant through its package (`when base.HAS_EDITOR`), so it always
+  indexed the `else` branch and goto-definition jumped to the stubs there.
+  The patch looks `NAME` up in the `defines` of the active `ols.json` profile.
+  It knows nothing else about the other package: a constant computed there
+  (`HOT_RELOAD :: !SHIP`) still needs its own entry in `defines`.
+
+A key given twice in `ols.json` makes OLS reject the whole file (collections
+and defines included) with only a "Failed to unmarshal" line in the LSP log.
 
 To rebuild: clone DanielGavin/ols, `git apply` the patch(es), then
 `odin build src/ -collection:src=src -out:ols.exe -o:speed -no-bounds-check
