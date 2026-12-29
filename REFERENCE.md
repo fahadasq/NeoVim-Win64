@@ -118,6 +118,7 @@ around.
 | `Ctrl+C` | **Copy** selection to system clipboard (Visual mode) |
 | `Ctrl+V` | **Paste** from system clipboard (Insert mode) |
 | `Alt+W` | Toggle **word wrap** on/off |
+| `Alt+B` | Toggle **closing-brace labels**: the faint `// if x > 0` after the `}` of each block the cursor is in |
 
 ---
 

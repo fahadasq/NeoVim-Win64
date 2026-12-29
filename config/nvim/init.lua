@@ -12,6 +12,7 @@ vim.opt.rtp:prepend(lazypath)
 require("lazy").setup(require("plugins"), {})
 
 require("options")           -- indentation, wrap off, formatoptions
+require("brace_labels")      -- opening statement shown after closing braces
 require("keymaps")           -- movement, deletion, save, escape, C-m, etc.
 require("windows")           -- panels, kill-buffer, goto-def; triggers terminal.lua
 require("telescope_bindings")

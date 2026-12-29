@@ -437,6 +437,8 @@ vim.keymap.set('i', '<C-v>', '<C-r>+',
   { noremap = true, silent = true, desc = 'Paste from clipboard' })
 vim.keymap.set('n', '<M-w>', toggle_wrap,
   { noremap = true, silent = true, desc = 'Toggle word wrap' })
+vim.keymap.set({ 'n', 'i', 'v' }, '<M-b>', function() require('brace_labels').toggle() end,
+  { noremap = true, silent = true, desc = 'Toggle closing-brace labels' })
 
 -- ─── Comment toggle ──────────────────────────────────────────────────────────
 

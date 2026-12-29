@@ -22,6 +22,7 @@ nvim-win64/                   ← repo root
 │   └── lua/
 │       ├── plugins.lua       ← lazy.nvim plugin specs
 │       ├── options.lua       ← editor options (indent, wrap, clipboard, Neovide)
+│       ├── brace_labels.lua  ← opening statement shown after closing braces (virtual text)
 │       ├── keymaps.lua       ← all non-window, non-telescope keybindings
 │       ├── windows.lua       ← window/panel management, startup layout, goto-def
 │       ├── terminal.lua      ← terminal panel, .nvimproject loader, focus/height
@@ -44,6 +45,7 @@ tree portable — move the folder and everything still works.
 1. Bootstrap **lazy.nvim** into `stdpath("data")/lazy/lazy.nvim`
 2. `require("lazy").setup(require("plugins"))` — installs/loads plugins
 3. `require("options")` — indent, wrap, clipboard, font, Neovide graphics
+   then `require("brace_labels")` — labels after closing braces
 4. `require("keymaps")` — movement, deletion, save, escape, comment, file ops
 5. `require("windows")` — startup vsplit + terminal layout, kill-buffer, goto-def,
    Claude panel keys (loads `terminal`, then `claude_panel`)
@@ -62,7 +64,7 @@ tree portable — move the folder and everything still works.
 | `nvim-telescope/telescope.nvim` | Fuzzy finder (files, buffers, grep) |
 | `nvim-telescope/telescope-file-browser.nvim` | Directory browser in Telescope |
 | `numToStr/Comment.nvim` | Comment toggling |
-| `nvim-treesitter/nvim-treesitter` | Syntax highlighting + indent (lua, js, c, html, css, scss, ts, svelte, odin, hlsl).  Neovim doesn't detect HLSL, so `options.lua` maps `.hlsl`/`.hlsli`/`.fx`/`.fxh` to `hlsl`, and `plugins.lua` gives Comment.nvim its `//` comments |
+| `nvim-treesitter/nvim-treesitter` | Syntax highlighting + indent (lua, js, c, html, css, scss, ts, svelte, odin, hlsl, cpp).  Neovim doesn't detect HLSL, so `options.lua` maps `.hlsl`/`.hlsli`/`.fx`/`.fxh` to `hlsl`, and `plugins.lua` gives Comment.nvim its `//` comments |
 | `williamboman/mason.nvim` + `mason-lspconfig.nvim` | LSP server installer |
 | `neovim/nvim-lspconfig` | LSP client configs |
 | `hrsh7th/nvim-cmp` + `cmp-nvim-lsp` | Completion engine (manual trigger) |
@@ -158,6 +160,18 @@ switches.
   shown on Ctrl+M.  The line an error starts on also gets a full-width
   `DiagnosticErrorLine` background, set by a custom `error_line` diagnostic
   handler in `lsp.lua` (the built-in `signs.linehl` would open the sign column).
+- **Closing-brace labels** — `brace_labels.lua` draws `// if x > 0` after the
+  `}` of every block the cursor is inside, and of no others (virtual text in a faint gray, the `BraceLabel` highlight;
+  toggled with Alt+B / `:BraceLabelsToggle`).  It is our own module because nvim-biscuits gives an
+  Allman `if` followed by `else` no label, shows HLSL attributes instead of
+  statements and re-walks the whole file per edit, and nvim_context_vt goes by
+  per-language node lists (none for Odin or HLSL).  It climbs the treesitter
+  tree from the cursor, takes each enclosing `{ }` pair and finds the
+  statement that owns it, so any language with a parser works.  Special cases: Odin's
+  grammar reads `x == .Foo` + own-line `{` as a struct literal, and HLSL's has
+  no `cbuffer`.  Autocmds (cursor, text, window) call `refresh()`, and the
+  private `nvim__ns_set()` limits the labels to the current window, so re-check
+  it when updating Neovim.
 - **No comment continuation** — `formatoptions` strips `c`, `r`, `o` on every
   FileType event so pressing Enter in a comment block does not auto-insert
   comment leaders.
