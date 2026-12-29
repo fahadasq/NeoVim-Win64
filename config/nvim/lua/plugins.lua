@@ -28,7 +28,18 @@ return {
                 -- ...).  The theme already mixes `blend` into `bg` before
                 -- setting the group, so do that mixing here and drop the
                 -- attribute: same colour, fully opaque.
-                before_highlight = function(_, hl, palette)
+                before_highlight = function(group, hl, palette)
+                    -- Pop-ups (Ctrl+M, signature help, completion) get a
+                    -- lighter shade of the editor's #031c1f so they stand
+                    -- out.  Set here because `disable_float_background`
+                    -- overwrites a NormalFloat in `highlight_groups`.
+                    if group == 'NormalFloat' then
+                        hl.bg = '#0f3a40'
+                    elseif group == 'FloatBorder' then
+                        hl.fg, hl.bg = '#82aaa3', '#0f3a40'
+                    elseif group == 'LspSignatureActiveParameter' then
+                        hl.bg = '#1f5c64'
+                    end
                     if hl.blend and hl.bg and hl.blend >= 0 and hl.blend <= 100 then
                         hl.bg = require('naysayer.utilities').blend(
                             hl.bg, hl.blend_on or palette.base, hl.blend / 100)

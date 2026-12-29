@@ -485,10 +485,12 @@ vim.keymap.set('n', '<C-m>', function()
   end
 end, { noremap = true, silent = true, desc = 'Diagnostic / hover info' })
 
--- Make all LSP floats non-focusable so the cursor can never get trapped.
+-- Make all LSP floats non-focusable so the cursor can never get trapped, and
+-- give those without a border (hover) the same one the diagnostic float has.
 local _orig_preview = vim.lsp.util.open_floating_preview
 vim.lsp.util.open_floating_preview = function(contents, syntax, opts, ...)
   opts = opts or {} ; opts.focusable = false
+  opts.border = opts.border or 'rounded'
   return _orig_preview(contents, syntax, opts, ...)
 end
 

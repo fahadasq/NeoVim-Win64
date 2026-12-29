@@ -9,6 +9,8 @@
 
 local cmp = require('cmp')
 
+local float_hl = 'Normal:NormalFloat,FloatBorder:FloatBorder,CursorLine:Visual,Search:None'
+
 cmp.setup({
   -- Disable automatic completion popup.
   -- The completion menu only appears when you explicitly press <C-n>.
@@ -39,9 +41,10 @@ cmp.setup({
   -- Don't preselect any item — user explicitly chooses.
   preselect = cmp.PreselectMode.None,
 
-  -- Show a simple bordered window.
+  -- Use the pop-up background (NormalFloat, see plugins.lua); cmp's default
+  -- here is the editor's own background.
   window = {
-    completion    = cmp.config.window.bordered(),
-    documentation = cmp.config.window.bordered(),
+    completion    = cmp.config.window.bordered({ winhighlight = float_hl }),
+    documentation = cmp.config.window.bordered({ winhighlight = float_hl }),
   },
 })

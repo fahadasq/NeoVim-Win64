@@ -58,7 +58,7 @@ tree portable — move the folder and everything still works.
 | Plugin | Purpose |
 |--------|---------|
 | `rafamadriz/gruvbox` | Gruvbox colorscheme (installed, not active) |
-| `alljokecake/naysayer-theme.nvim` | Active colorscheme.  Its `before_highlight` hook bakes each group's `blend` into `bg` and drops the attribute, because Neovide renders `blend` as see-through pixels (diff lines, MatchParen) |
+| `alljokecake/naysayer-theme.nvim` | Active colorscheme.  Its `before_highlight` hook bakes each group's `blend` into `bg` and drops the attribute, because Neovide renders `blend` as see-through pixels (diff lines, MatchParen).  The same hook sets the pop-up colours (`NormalFloat`, `FloatBorder`, `LspSignatureActiveParameter`), lighter than the editor background |
 | `lukas-reineke/indent-blankline.nvim` | Indent guide lines and the current-scope ("brace") line; Odin scope node types extended |
 | `RRethy/vim-illuminate` | Highlight references of word under cursor; Shift+J/K jump (no wrap) |
 | `nvim-telescope/telescope.nvim` | Fuzzy finder (files, buffers, grep) |
